@@ -11,7 +11,7 @@ import { enqueue } from './trip-enqueue-lib.mjs';
 const DRY = process.argv.includes('--dry');
 
 export async function topUp(q, { dry = false } = {}) {
-  const target = Math.min(6, Math.max(0, +((await q(`SELECT value FROM ops.app_settings WHERE name = 'drafts_ahead'`).catch(() => []))[0]?.value ?? 3) || 0));
+  const target = Math.min(10, Math.max(0, +((await q(`SELECT value FROM ops.app_settings WHERE name = 'drafts_ahead'`).catch(() => []))[0]?.value ?? 3) || 0));
   const [{ n }] = await q(`
     SELECT count(*)::int AS n FROM (
       SELECT city_slug FROM public.city_versions WHERE status = 'draft'
