@@ -1,0 +1,9 @@
+{
+ "script": "drafts-ahead.mjs",
+ "args": [],
+ "title": "Zapas szkiców: dołóż 5 nowych tras (ręczne uruchomienie)",
+ "why": "JP 2026-12-23: 5 nowych tras, jedna po drugiej. Ustawienie drafts_ahead=8 wdrożone 06:44, ale cron o 07:47 nic nie dodał — uruchamiam ręcznie i widzę błąd, jeśli jest. Szkice: Antigravity z abonamentu, 0 $.",
+ "est_usd": 0,
+ "by": "Claude",
+ "timeout_min": 5
+}
