@@ -62,8 +62,22 @@ export async function enqueue(o, q) {
   if (dup) return { id: dup.id, created: false, request: null };
   const req = buildRequest(o);
   if (o.dry) return { id: null, created: false, dry: true, request: req };
+  // nowe miasto nie ma jeszcze wiersza w ops.cities, a ops.jobs.city_slug ma klucz obcy do niego (jobs_city_slug_fkey) —
+  // bez tego żadna nowa trasa nie weszła do kolejki (2026-12-23). Status 'draft' w ops.cities nie publikuje niczego na stronie.
+  await ensureCity(q, o);
   const [row] = await q(`INSERT INTO ops.jobs (city_slug, kind, worker, status, request) VALUES ($1, 'draft', 'gemini', 'queued', $2) RETURNING id`,
     [o.slug, JSON.stringify(req)]);
   return { id: row.id, created: true, request: req };
 }
 
+
+// wiersz miasta w tabeli, na którą wskazuje klucz obcy ops.jobs.city_slug (szukany w katalogu, nie zgadywany);
+// wypełnia tylko kolumny, które ta tabela ma: slug, region_slug, name, country, status = 'draft'
+export async function ensureCity(q, o) {
+  const [fk] = await q(`SELECT confrelid::regclass::text AS t, confrelid AS oid FROM pg_constraint WHERE conname = 'jobs_city_slug_fkey' AND conrelid = 'ops.jobs'::regclass`);
+  if (!fk) return;
+  const cols = new Set((await q(`SELECT attname FROM pg_attribute WHERE attrelid = $1 AND attnum > 0 AND NOT attisdropped`, [fk.oid])).map(r => r.attname));
+  const val = { slug: o.slug, region_slug: o.region, name: o.name, country: o.country ?? 'it', status: 'draft' };
+  const use = Object.keys(val).filter(k => cols.has(k));
+  await q(`INSERT INTO ${fk.t} (${use.join(', ')}) VALUES (${use.map((_, i) => '$' + (i + 1)).join(', ')}) ON CONFLICT (slug) DO NOTHING`, use.map(k => val[k]));
+}

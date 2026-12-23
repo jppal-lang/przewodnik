@@ -1,0 +1,9 @@
+{
+ "script": "drafts-ahead.mjs",
+ "args": [],
+ "title": "Zapas szkiców: 5 nowych tras (po poprawce klucza obcego)",
+ "why": "JP 2026-12-23: 5 nowych tras, jedna po drugiej. Ustawienie drafts_ahead=8 wdrożone 06:44, pierwsza próba padła na jobs_city_slug_fkey (nowe miasto bez wiersza w tabeli miast) — poprawione w trip-enqueue-lib. Szkice: Antigravity z abonamentu, 0 $.",
+ "est_usd": 0,
+ "by": "Claude",
+ "timeout_min": 5
+}
